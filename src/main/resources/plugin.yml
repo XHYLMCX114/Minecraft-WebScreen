@@ -1,0 +1,22 @@
+name: WebScreen
+version: '1.1.0'
+main: io.github.webscreen.WebScreenPlugin
+api-version: '1.21'
+authors: [XHYLMCX114, DeepSeek]
+description: 在服务器内创建可用原版客户端观看和交互的网页屏幕。
+commands:
+  webscreen:
+    description: 管理 WebScreen 网页屏幕
+    usage: /webscreen help
+    aliases: [ws]
+    permission: webscreen.use
+permissions:
+  webscreen.use:
+    description: 允许使用 /webscreen 基础命令
+    default: true
+  webscreen.interact:
+    description: 允许与网页屏幕交互（点击、输入、滚动）
+    default: true
+  webscreen.admin:
+    description: 允许创建、删除和管理网页屏幕
+    default: op

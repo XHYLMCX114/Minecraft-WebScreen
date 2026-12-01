@@ -1,0 +1,53 @@
+# WebScreen 配置
+# 修改后执行 /webscreen reloadconfig 生效（屏幕会重新加载）。
+
+browser:
+  # 留空 = 自动查找 Microsoft Edge / Google Chrome。
+  # Windows 示例：C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe
+  executable: ""
+  # new = --headless=new（推荐）；legacy = --headless
+  headless-mode: new
+  # 额外 Chromium 启动参数，例如 ["--proxy-server=http://127.0.0.1:7890"]
+  extra-args: []
+  startup-timeout-seconds: 30
+  page-load-timeout-seconds: 20
+  locale: "zh-CN"
+  user-agent: ""
+  ignore-certificate-errors: false
+  proxy: ""
+  no-sandbox: false
+  # 将 window.open / target=_blank 转为当前页跳转，避免产生看不见的新标签页。
+  # 关闭后网页可以自己开新标签，但插件不会显示新标签内容。
+  block-popups: true
+  # 浏览器日志：plugins/WebScreen/browser.log
+  debug: false
+
+screens:
+  max-screens: 8
+  max-width: 8
+  max-height: 6
+  default-width: 4
+  default-height: 3
+  # 浏览器逻辑视口宽度（CSS 像素）。0 = 与屏幕像素宽一致（不缩放）。
+  # 1280 可以完整容纳 bilibili 等 1100px 以上的桌面网页，再缩小到 512x384。
+  # 宽屏屏幕建议 1280-1600；更高的值会让文字更小、截图更重。
+  render-width: 1280
+  # 逻辑视口高度按屏幕比例自动计算；超过此值时缩小 render-width 以保持比例。
+  max-render-height: 1600
+  # 每个屏幕每秒向浏览器截图并刷新地图的次数（1-10）
+  fps: 4
+  jpeg-quality: 75
+  # 玩家离屏幕多远时仍接收地图更新
+  view-distance: 48
+  # 没有玩家观看多少秒后暂停截图（网页本身不会关闭）
+  idle-pause-seconds: 20
+  # 玩家准星在网页上移动时，是否向网页发送鼠标移动事件（悬停效果）
+  hover-updates: true
+
+security:
+  allowed-schemes:
+    - http
+    - https
+  # 默认禁止 localhost、局域网和私有地址，避免 OP 误开内网服务。
+  # 如果你的网页在局域网内，请改为 true。只给可信玩家 OP。
+  allow-private-addresses: false
