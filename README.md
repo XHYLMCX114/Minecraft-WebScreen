@@ -23,6 +23,10 @@ WebScreen is a Paper 1.21.11 plugin that runs a headless Edge/Chrome on the serv
 
 **Status:** tested on Paper 1.21.11-132, Java 21, Microsoft Edge 157 (Windows). Unit tests: 5 passing. Current release: **1.1.0**.
 
+- Download: [latest release](https://github.com/XHYLMCX114/Minecraft-WebScreen/releases/latest)
+- Source: [github.com/XHYLMCX114/Minecraft-WebScreen](https://github.com/XHYLMCX114/Minecraft-WebScreen)
+- Clone: `git clone https://github.com/XHYLMCX114/Minecraft-WebScreen.git`
+
 ---
 
 ## 1. 原理
