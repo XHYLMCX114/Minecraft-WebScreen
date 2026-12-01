@@ -3,6 +3,7 @@
 ![Paper](https://img.shields.io/badge/Paper-1.21.11-blue)
 ![Java](https://img.shields.io/badge/Java-21-orange)
 ![License](https://img.shields.io/badge/License-MIT-green)
+![Build](https://github.com/XHYLMCX114/Minecraft-WebScreen/actions/workflows/build.yml/badge.svg)
 
 **Render real web pages inside vanilla Minecraft — no client mod, no resource pack.**
 
