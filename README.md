@@ -21,7 +21,7 @@ WebScreen is a Paper 1.21.11 plugin that runs a headless Edge/Chrome on the serv
 > - 服务器必须安装 **Microsoft Edge 或 Google Chrome**（Windows Server 一般自带 Edge；没有就装一个），并且能访问目标网页。
 > - 只建议给可信玩家 OP。网页 JavaScript 运行在服务器上，恶意的网页/浏览器漏洞可能影响服务器；默认还禁止访问 localhost/局域网地址。
 
-**Status:** tested on Paper 1.21.11-132, Java 21, Microsoft Edge 157 (Windows). Unit tests: 5 passing. Current release: **1.1.0**.
+**Status:** tested on Paper 1.21.11-132, Java 21, Microsoft Edge 157 (Windows). Unit tests: 5 passing. Current release: **1.2.0**.
 
 - Download: [latest release](https://github.com/XHYLMCX114/Minecraft-WebScreen/releases/latest)
 - Source: [github.com/XHYLMCX114/Minecraft-WebScreen](https://github.com/XHYLMCX114/Minecraft-WebScreen)
@@ -86,7 +86,7 @@ mvn -DskipTests package
 产物：
 
 ```
-target/WebScreen-1.1.0.jar
+target/WebScreen-1.2.0.jar
 ```
 
 安装：
@@ -102,7 +102,7 @@ target/WebScreen-1.1.0.jar
 
 ```text
 [WebScreen] ==================================================
-[WebScreen]   WebScreen v1.1.0  |  Vanilla web screens
+[WebScreen]   WebScreen v1.2.0  |  Vanilla web screens
 [WebScreen]   Authors: XHYLMCX114, DeepSeek
 [WebScreen]   Server: Paper 1.21.11  |  Java 21.0.9
 [WebScreen]   Commands: /webscreen help   |   Docs: README.md
@@ -110,6 +110,32 @@ target/WebScreen-1.1.0.jar
 ```
 
 游戏内也可以用 `/ws about` 查看同样的信息。
+
+### 地图数据与清理（1.2.0）
+
+1.2.0 起，WebScreen 的地图是**内存临时地图**：
+
+- 每张地图仍然是真实的 `MapView`，但创建后会立即从 Paper 的 `DataStorage` 缓存中移除，并删除对应的 `world/data/map_<id>.dat`；
+- 屏幕显示只依赖内存中的 `MapView`，不需要磁盘上的地图数据；
+- 删除屏幕、关闭服务器时会再次清理；
+- 因此正常创建/删除屏幕**不会在 `world/data` 留下 `map_*.dat`**；
+- 服务器重启后，`screens.yml` 里的旧地图 ID 已不存在，插件会自动创建新地图并重新绑定展示框。旧 ID 不会被复用，也不影响原有地图。
+
+关于原版地图丢失：
+
+- `Bukkit.createMap()` 总是分配**全新的地图 ID**，不会复用或覆盖已有玩家地图；
+- 清理只针对 `screens.yml` 中登记为 WebScreen 屏幕的地图 ID；
+- 不要把原版地图的 ID 手动填进 `screens.yml` 的 `map-ids`，否则插件会把它当作屏幕地图清理。
+
+升级后可以执行一次：
+
+```text
+/ws cleanupmaps
+```
+
+清理当前屏幕在旧版本中已经写出的地图 `.dat`（屏幕会继续正常显示）。旧版本中**已经删除的屏幕**留下的孤立 `map_*.dat` 无法安全自动识别；如确认没有原版地图使用这些 ID，备份 `world/data` 后手动删除即可。
+
+> 该清理使用 Paper 1.21.11 的服务端内部结构（反射）。如果未来 Paper 改变结构，插件会在日志中警告并退回“不删除”的安全行为，不会误删地图。
 
 ---
 
@@ -207,6 +233,7 @@ browser:
 | `/ws click <名称> <x> <y> [left\|right]` | 在指定像素坐标点击（调试/脚本） | `webscreen.interact` |
 | `/ws stop <名称>` | 停止该屏幕的浏览器 | `webscreen.admin` |
 | `/ws start <名称>` | 重新启动该屏幕 | `webscreen.admin` |
+| `/ws cleanupmaps` | 清理当前屏幕记录的地图 `.dat` 数据（屏幕继续显示） | `webscreen.admin` |
 | `/ws reloadconfig` | 重载配置并重启所有屏幕浏览器 | `webscreen.admin` |
 
 `createat` 的 `<x> <y> <z>` 是**墙块**坐标（不是物品展示框所在空气块），屏幕会从该墙块开始向玩家视角的右方和上方延伸。例如：
@@ -381,7 +408,8 @@ security:
 - 玩家执行 `/ws create` 创建 2×2 屏幕成功，`/ws remove` 后展示框被删除；
 - 用 `https://www.bilibili.com/` 对比验证：浏览器视口 512×384 时只渲染 1100px 桌面布局的左侧一部分；`render-width: 1280` 后完整渲染 1280×960，再缩放到 512×384，整页宽度可见；点击坐标也按 1280→512 比例换算；
 - 在 bilibili 首页点击视频链接（实际为 `target="_blank"`），页面在屏幕内跳转到 `https://www.bilibili.com/video/BV...`，`/ws info` 的“当前页面”同步更新；
-- 启动 banner 和 `/ws about` 均显示作者 `XHYLMCX114, DeepSeek`。
+- 启动 banner 和 `/ws about` 均显示作者 `XHYLMCX114, DeepSeek`；
+- 1.2.0 地图清理验证：加载现有 4×3 屏幕后，`world/data/map_0..11.dat` 被自动删除；新建 2×2 屏幕没有生成任何 `map_*.dat`；删除屏幕、重启服务器后仍无新增地图文件；地图包仍正常发送（测试客户端收到 12 个 map id）。
 
 单元测试：
 
@@ -400,7 +428,7 @@ src/main/java/io/github/webscreen/
   command/        /webscreen 命令与 Tab 补全
   config/         配置快照
   render/         地图调色板 LUT、截图切片、状态图
-  screen/         屏幕几何、地图/展示框、浏览器采集、事件监听、持久化
+  screen/         屏幕几何、地图/展示框、地图数据清理、浏览器采集、事件监听、持久化
 src/main/resources/
   plugin.yml
   config.yml

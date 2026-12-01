@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0
+
+- WebScreen maps are now ephemeral: map data is evicted from Paper's DataStorage cache and `world/data/map_<id>.dat` is removed immediately after creation.
+- Screen removal and plugin shutdown clean up their map data.
+- Added `/ws cleanupmaps` to remove legacy map files for currently registered screens.
+- Existing vanilla maps are not overwritten: `Bukkit.createMap()` allocates new IDs, and cleanup only targets IDs recorded in `screens.yml`.
+- Screens rebind to fresh map IDs after a restart (items in item frames are updated automatically).
+
 ## 1.1.0
 
 - Added same-tab navigation for `target="_blank"` links and `window.open(url)`.

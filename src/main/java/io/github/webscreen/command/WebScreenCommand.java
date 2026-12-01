@@ -24,7 +24,7 @@ public final class WebScreenCommand implements CommandExecutor, TabCompleter {
 
     private static final Set<String> SUBCOMMANDS = Set.of(
             "help", "about", "create", "createat", "remove", "list", "info", "debug", "goto", "reload", "back", "forward",
-            "type", "key", "scroll", "click", "stop", "start", "reloadconfig"
+            "type", "key", "scroll", "click", "stop", "start", "reloadconfig", "cleanupmaps"
     );
     private static final Set<String> KEYS = Set.of(
             "enter", "return", "tab", "escape", "esc", "backspace", "delete", "del",
@@ -67,6 +67,7 @@ public final class WebScreenCommand implements CommandExecutor, TabCompleter {
                 case "stop" -> stop(sender, args);
                 case "start" -> start(sender, args);
                 case "reloadconfig" -> reloadConfig(sender);
+                case "cleanupmaps" -> cleanupMaps(sender);
                 default -> Messages.error(sender, "未知子命令，使用 /" + label + " help 查看帮助");
             }
         } catch (IllegalArgumentException | IllegalStateException ex) {
@@ -405,6 +406,15 @@ public final class WebScreenCommand implements CommandExecutor, TabCompleter {
         }
     }
 
+    private void cleanupMaps(CommandSender sender) {
+        if (!requireAdmin(sender)) {
+            return;
+        }
+        int cleaned = plugin.getScreenManager().cleanupMapData();
+        Messages.success(sender, "已清理 " + cleaned + " 张 WebScreen 地图的 .dat 数据；屏幕仍可继续显示。");
+        Messages.send(sender, "注意：本次只清理当前屏幕记录的地图；旧版本已删除屏幕遗留的孤立 map_*.dat 需要手动确认后删除。");
+    }
+
     private void reloadConfig(CommandSender sender) {
         if (!requireAdmin(sender)) {
             return;
@@ -466,6 +476,7 @@ public final class WebScreenCommand implements CommandExecutor, TabCompleter {
         Messages.send(sender, "/" + label + " scroll <名称> <up|down> [格数] - 滚动网页");
         Messages.send(sender, "/" + label + " click <名称> <x> <y> [left|right] - 在指定像素点击");
         Messages.send(sender, "/" + label + " stop|start <名称> - 停止/启动屏幕");
+        Messages.send(sender, "/" + label + " cleanupmaps - 清理当前屏幕的地图 .dat 数据");
         Messages.send(sender, "交互：准星瞄准屏幕，左键/右键点击；文字通过 type 命令输入。");
     }
 

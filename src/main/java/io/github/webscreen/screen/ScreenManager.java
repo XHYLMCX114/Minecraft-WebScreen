@@ -288,6 +288,14 @@ public final class ScreenManager {
         }
     }
 
+    public int cleanupMapData() {
+        int cleaned = 0;
+        for (WebScreen screen : screens.values()) {
+            cleaned += screen.cleanupMapData();
+        }
+        return cleaned;
+    }
+
     public URI validateUrl(String raw) {
         return urlPolicy.normalize(raw);
     }
@@ -316,6 +324,7 @@ public final class ScreenManager {
         for (WebScreen screen : screens.values()) {
             try {
                 screen.stopBrowser();
+                screen.cleanupMapData();
             } catch (Throwable ignored) {
                 // Best effort.
             }

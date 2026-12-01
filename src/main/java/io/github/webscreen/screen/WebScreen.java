@@ -120,6 +120,7 @@ public final class WebScreen {
         }
         WebMapRenderer renderer = new WebMapRenderer(MapPalette.DARK_GRAY);
         view.addRenderer(renderer);
+        MapDataCleaner.makeEphemeral(world, view.getId(), plugin.getLogger());
         return new ScreenTile(index, col, row, view, renderer);
     }
 
@@ -573,7 +574,18 @@ public final class WebScreen {
             } catch (Throwable ignored) {
                 // Map may already be gone.
             }
+            MapDataCleaner.delete(world, tile.mapView().getId(), plugin.getLogger());
         }
+    }
+
+    public int cleanupMapData() {
+        int cleaned = 0;
+        for (ScreenTile tile : tiles) {
+            if (MapDataCleaner.delete(world, tile.mapView().getId(), plugin.getLogger())) {
+                cleaned++;
+            }
+        }
+        return cleaned;
     }
 
     public void stopBrowser() {
